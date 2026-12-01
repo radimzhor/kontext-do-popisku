@@ -4,7 +4,7 @@ Skill pro Claude (a další agenty, které umí skilly): z recenzí a článků 
 
 ## Instalace
 
-- **Claude Desktop / claude.ai:** Nastavení > Capabilities (Schopnosti) > Skills > nahrát `mergado-kontext-do-feedu.zip` z [Releases](https://github.com/radimzhor/kontext-do-popisku/releases).
+- **Claude Desktop / claude.ai:** v levém panelu Plugins > Add > Upload plugin (ve starším rozhraní Customize > Skills > Add > Upload skill) a přetáhnout `mergado-kontext-do-feedu.zip` z [Releases](https://github.com/radimzhor/kontext-do-popisku/releases). Skill potřebuje zapnuté spouštění kódu (Nastavení > „Code execution and file creation“).
 - **Claude Code:** rozbalit složku `mergado-kontext-do-feedu` do `~/.claude/skills/`.
 - Jiný agent: obsah `SKILL.md` použijte jako instrukce, skripty v `scripts/` jsou čistý Python 3.9+ bez závislostí.
 
