@@ -1,0 +1,26 @@
+{
+  "eshop": {
+    "name": "[název e-shopu]",
+    "default_language": "cs"
+  },
+  "sources": [
+    {
+      "id": "heureka-cz-product",
+      "enabled": true,
+      "scope": "product",
+      "platform": "heureka.cz",
+      "format": "heureka_product_review",
+      "url": "",
+      "note": "Export produktových recenzí z Heureky (administrace Heureky > Recenze > export). Adresa obsahuje klíč: ulož ji jen do lokální kopie, nikam ji nesdílej."
+    },
+    {
+      "id": "recenze-eshopu",
+      "enabled": false,
+      "scope": "product",
+      "platform": "eshop",
+      "format": "csv_product_review",
+      "url": "",
+      "note": "Recenze z vlastního e-shopu jako CSV. Soubor stačí vložit do collect/ pod názvem recenze-eshopu.csv."
+    }
+  ]
+}

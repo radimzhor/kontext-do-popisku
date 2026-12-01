@@ -1,0 +1,26 @@
+{
+  "eshop": {
+    "name": "Horská výbava (smyšlený e-shop)",
+    "default_language": "cs"
+  },
+  "sources": [
+    {
+      "id": "heureka-cz-product",
+      "enabled": true,
+      "scope": "product",
+      "platform": "heureka.cz",
+      "format": "heureka_product_review",
+      "url": "",
+      "note": "Export produktových recenzí z Heureky. Adresa obsahuje klíč, do sdílené verze ji neukládej. V ukázce je soubor už v collect/."
+    },
+    {
+      "id": "recenze-eshopu",
+      "enabled": true,
+      "scope": "product",
+      "platform": "eshop",
+      "format": "csv_product_review",
+      "url": "",
+      "note": "Recenze z vlastního e-shopu jako CSV. Soubor stačí vložit do collect/ pod názvem recenze-eshopu.csv."
+    }
+  ]
+}

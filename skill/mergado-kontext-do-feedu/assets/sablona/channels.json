@@ -1,0 +1,48 @@
+{
+  "google": {
+    "name": "Google Shopping",
+    "mergado_format": "google.cz",
+    "match_elements": {
+      "gtin": "g:gtin",
+      "url": "g:link",
+      "item_id": "g:id"
+    },
+    "targets": {
+      "qa": {
+        "enabled": true,
+        "container_element": "g:question_and_answer",
+        "question_child": "g:question",
+        "answer_child": "g:answer",
+        "position_on": "container",
+        "position_note": "Opakovany je KONTEJNER g:question_and_answer, ne jeho deti. Kazdy blok nese prave jednu otazku a jednu odpoved, takze pozice patri na rodice: 'g:question_and_answer { @@POSITION = 2 } | g:question'. Pozice na diteti zapise jen prvni blok.",
+        "max_pairs": 30,
+        "max_question_chars": 1000,
+        "max_answer_chars": 1000,
+        "max_total_chars": 10000,
+        "spec": "https://support.google.com/merchants/answer/17085211"
+      },
+      "highlights": {
+        "enabled": true,
+        "element": "g:product_highlight",
+        "min_values": 2,
+        "max_values": 100,
+        "max_chars": 150,
+        "spec": "https://support.google.com/merchants/answer/9216100",
+        "note": "Google vyzaduje minimalne 2 highlighty. Produkt s jednim se vynecha cely."
+      },
+      "description_supplement": {
+        "enabled": false,
+        "element": "g:description",
+        "mode": "append",
+        "note": "Prepisuje stavajici popisek. Zapnout az po dohode, jde o obchodni rozhodnuti."
+      },
+      "rating": {
+        "enabled": false,
+        "note": "Google nema hodnoceni v produktovem feedu. Jde samostatnym feedem produktovych recenzi, ktery tahle vrstva neresi."
+      }
+    },
+    "slug": "google-cz",
+    "product_feed_url": "",
+    "product_feed_note_cs": "Adresa výstupního feedu projektu v Mergadu (jen ke čtení, slouží k párování). Bez ní předej feed parametrem --feed."
+  }
+}

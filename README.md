@@ -4,6 +4,7 @@ Postup pro agentury: jak u nového klienta dostat do produktového feedu to, co 
 
 - **Průvodce:** https://radimzhor.github.io/kontext-do-popisku/
 - **Šablony a prompty:** složka [`prilohy/`](prilohy/)
+- **Skill pro Claude:** složka [`skill/`](skill/), ke stažení jako zip v [Releases](https://github.com/radimzhor/kontext-do-popisku/releases)
 - **Konkrétní verze:** [Releases](https://github.com/radimzhor/kontext-do-popisku/releases)
 
 ## Obsah

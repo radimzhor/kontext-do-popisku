@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "blog-pece-o-obuv",
+  "scope": "segment",
+  "origin": {
+    "name": "Článek na blogu e-shopu: Jak pečovat o boty s membránou (smyšlený)",
+    "url": "https://horska-vybava.example/blog/pece-o-boty-s-membranou",
+    "collected_at": "2026-11-30",
+    "note": "Tvrzení vznikla podle schématu entita / vlastnost / důsledek / podmínka / vymezení / jazyk zákazníka / zdroj a prošla kontrolou člověkem."
+  },
+  "selector_fields": {
+    "title": "název produktu (g:title)",
+    "product_type": "kategorie produktu (g:product_type), všechny hodnoty spojené"
+  },
+  "segments": [
+    {
+      "id": "boty-s-membranou",
+      "name": "Trekové boty s membránou",
+      "selector": {
+        "match": [{"field": "title", "regex": "membrán"}],
+        "require": [{"field": "product_type", "contains": "Trekové boty"}],
+        "exclude": [{"field": "title", "regex": "impregnace"}]
+      },
+      "mql": "g:title ~ '(?i)membrán' AND g:product_type CONTAINS \"Trekové boty\" AND g:title !~ '(?i)impregnace'",
+      "qa": [
+        {
+          "question": "Jak se o boty s membránou starat, aby nepromokaly?",
+          "answer": "Svršek pravidelně impregnujte, jinak membrána přestane odvádět vodu. Čistěte jen vodou a měkkým kartáčem, bez pračky a bez prostředků se silikonem."
+        }
+      ],
+      "highlights": ["Membrána nepropustí vodu", "Čištění jen vodou a měkkým kartáčem"],
+      "description_supplement": "Co je dobré vědět: membrána nepropustí vodu, pokud je svršek pravidelně impregnovaný. V horkém létě se v botě s membránou noha potí víc než v botě bez ní."
+    }
+  ]
+}

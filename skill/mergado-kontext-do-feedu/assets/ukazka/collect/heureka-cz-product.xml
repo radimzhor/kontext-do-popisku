@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<products>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Summit s membránou, dámské]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-summit]]></url>
+  <ean>8590000002044</ean>
+  <reviews><review>
+   <rating_id>1001</rating_id><unix_timestamp>1781000000</unix_timestamp><rating>5</rating>
+   <pros><![CDATA[Měkké hned od začátku, nemusela jsem je rozchodit
+Pohodlné i na celodenní túru]]></pros>
+   <cons><![CDATA[Na úzkou nohu jsou v patě volné]]></cons>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Summit s membránou, dámské]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-summit]]></url>
+  <ean>8590000002044</ean>
+  <reviews><review>
+   <rating_id>1002</rating_id><unix_timestamp>1782000000</unix_timestamp><rating>4</rating>
+   <pros><![CDATA[Nepromokly ani v celodenním dešti]]></pros>
+   <cons><![CDATA[Na mokrém kameni kloužou]]></cons>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Summit s membránou, dámské]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-summit]]></url>
+  <ean>8590000002044</ean>
+  <reviews><review>
+   <rating_id>1003</rating_id><unix_timestamp>1783000000</unix_timestamp><rating>5</rating>
+   <pros><![CDATA[Nebylo potřeba je rozchodit]]></pros>
+   <cons><![CDATA[Na mokré skále podrážka klouže]]></cons>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Low s membránou]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-low]]></url>
+  <ean>8590000002303</ean>
+  <reviews><review>
+   <rating_id>1003</rating_id><unix_timestamp>1783000000</unix_timestamp><rating>5</rating>
+   <pros><![CDATA[Nebylo potřeba je rozchodit]]></pros>
+   <cons><![CDATA[Na mokré skále podrážka klouže]]></cons>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Ridge s membránou, pánské]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-ridge]]></url>
+  <ean>8590000001184</ean>
+  <reviews><review>
+   <rating_id>1004</rating_id><unix_timestamp>1781500000</unix_timestamp><rating>5</rating>
+   <pros><![CDATA[Suché nohy i po přechodu potoka
+Pevná opora kotníku]]></pros>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Trekové boty Horal Ridge s membránou, pánské]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/trekove-boty-horal-ridge]]></url>
+  <ean>8590000001184</ean>
+  <reviews><review>
+   <rating_id>1005</rating_id><unix_timestamp>1782500000</unix_timestamp><rating>4</rating>
+   <pros><![CDATA[Dobrá opora kotníku na kamenitém terénu]]></pros>
+   <cons><![CDATA[V létě se v nich noha potí]]></cons>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+ <product>
+  <product_name><![CDATA[Softshellová bunda Horal Breeze]]></product_name>
+  <url><![CDATA[https://horska-vybava.example/softshellova-bunda-horal-breeze]]></url>
+  <ean>8590000000316</ean>
+  <reviews><review>
+   <rating_id>1006</rating_id><unix_timestamp>1784000000</unix_timestamp><rating>5</rating>
+   <pros><![CDATA[Sbalí se do vlastní kapsy]]></pros>
+   <recommends>1</recommends>
+  </review></reviews>
+ </product>
+</products>

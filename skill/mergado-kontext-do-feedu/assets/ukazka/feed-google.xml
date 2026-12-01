@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0">
+<channel>
+<title>Horská výbava (smyšlený e-shop)</title>
+<item><g:id>BOT-TREK-118</g:id><g:gtin>8590000001184</g:gtin><g:link>https://horska-vybava.example/trekove-boty-horal-ridge</g:link><g:title>Trekové boty Horal Ridge s membránou, pánské</g:title><g:product_type>Obuv &gt; Trekové boty</g:product_type></item>
+<item><g:id>BOT-TREK-204</g:id><g:gtin>8590000002044</g:gtin><g:link>https://horska-vybava.example/trekove-boty-horal-summit</g:link><g:title>Trekové boty Horal Summit s membránou, dámské</g:title><g:product_type>Obuv &gt; Trekové boty</g:product_type></item>
+<item><g:id>BOT-TREK-230</g:id><g:gtin>8590000002303</g:gtin><g:link>https://horska-vybava.example/trekove-boty-horal-low</g:link><g:title>Trekové boty Horal Low s membránou</g:title><g:product_type>Obuv &gt; Trekové boty</g:product_type></item>
+<item><g:id>BOT-TREK-310</g:id><g:gtin>8590000003102</g:gtin><g:link>https://horska-vybava.example/trekove-boty-horal-classic</g:link><g:title>Trekové boty Horal Classic kožené</g:title><g:product_type>Obuv &gt; Trekové boty</g:product_type></item>
+<item><g:id>IMP-SPR-001</g:id><g:gtin>8590000000019</g:gtin><g:link>https://horska-vybava.example/impregnace-na-membranu</g:link><g:title>Impregnace ve spreji na obuv s membránou</g:title><g:product_type>Obuv &gt; Péče o obuv</g:product_type></item>
+<item><g:id>BUN-SOFT-031</g:id><g:gtin>8590000000316</g:gtin><g:link>https://horska-vybava.example/softshellova-bunda-horal-breeze</g:link><g:title>Softshellová bunda Horal Breeze</g:title><g:product_type>Oblečení &gt; Bundy</g:product_type></item>
+<item><g:id>PON-MER-012</g:id><g:gtin>8590000000125</g:gtin><g:link>https://horska-vybava.example/merino-ponozky-horal-trek</g:link><g:title>Merino ponožky Horal Trek</g:title><g:product_type>Oblečení &gt; Ponožky</g:product_type></item>
+</channel>
+</rss>

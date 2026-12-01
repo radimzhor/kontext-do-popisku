@@ -1,0 +1,47 @@
+{
+ "products": [
+  {
+   "product_key": "8590000002044",
+   "qa": [
+    {"question": "Musím tyhle boty před delší túrou rozchodit?", "answer": "Ne. Bota je měkká hned od začátku, takže ji můžete vzít rovnou na celodenní túru.", "evidence": ["heureka.cz:1001", "heureka.cz:1003"]},
+    {"question": "Hodí se na mokré skalnaté stezky?", "answer": "Jen s opatrností. Na mokrém kameni podrážka klouže, na suchém povrchu je to v pořádku.", "evidence": ["heureka.cz:1002", "heureka.cz:1003"]}
+   ],
+   "highlights": [
+    {"text": "Nemusí se rozchodit", "evidence": ["heureka.cz:1001", "heureka.cz:1003"]},
+    {"text": "Nepromokne ani v celodenním dešti", "evidence": ["heureka.cz:1002"]}
+   ],
+   "description_supplement": {"text": "Bota na celodenní túry, která se nemusí rozchodit.", "evidence": ["heureka.cz:1001"]}
+  },
+  {
+   "product_key": "8590000000125",
+   "qa": [
+    {"question": "Vydrží tyhle ponožky vícedenní trek bez zápachu?", "answer": "Ano. Nezapáchají ani po několika dnech nošení a nekoušou ani při celodenním nošení.", "evidence": ["eshop:R-17", "eshop:R-23"]},
+    {"question": "Můžu je prát na vysokou teplotu?", "answer": "Ne. Při praní na vysokou teplotu se srazí, perte je při nízké teplotě.", "evidence": ["eshop:R-23"]}
+   ],
+   "highlights": [
+    {"text": "Nezapáchají ani po několika dnech", "evidence": ["eshop:R-17", "eshop:R-23"]},
+    {"text": "Nekoušou ani při celodenním nošení", "evidence": ["eshop:R-17"]}
+   ],
+   "description_supplement": null
+  },
+  {
+   "product_key": "8590000001184",
+   "qa": [
+    {"question": "Hodí se tyhle boty do kamenitého terénu?", "answer": "Ano. Mají pevnou oporu kotníku a nohy zůstanou suché i při přechodu potoka. V létě se v nich ale noha potí.", "evidence": ["heureka.cz:1004", "heureka.cz:1005"]}
+   ],
+   "highlights": [
+    {"text": "Pevná opora kotníku", "evidence": ["heureka.cz:1004", "heureka.cz:1005"]},
+    {"text": "Suché nohy i při přechodu potoka", "evidence": ["heureka.cz:1004"]}
+   ],
+   "description_supplement": null
+  },
+  {
+   "product_key": "8590000000316",
+   "qa": [],
+   "highlights": [
+    {"text": "Sbalí se do vlastní kapsy", "evidence": ["heureka.cz:1006"]}
+   ],
+   "description_supplement": null
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "products": [
+  {
+   "product_key": "8590000002044",
+   "use_cases": [{"text": "celodenní túry", "evidence": ["heureka.cz:1001"]}],
+   "strengths": [
+    {"text": "měkká hned od začátku, nemusí se rozchodit", "evidence": ["heureka.cz:1001", "heureka.cz:1003"]},
+    {"text": "nepromokne ani v celodenním dešti", "evidence": ["heureka.cz:1002"]}
+   ],
+   "weaknesses": [{"text": "na mokrém kameni podrážka klouže", "evidence": ["heureka.cz:1002", "heureka.cz:1003"]}],
+   "audience": [],
+   "caveats": [{"text": "na úzkou nohu je v patě volnější", "evidence": ["heureka.cz:1001"]}]
+  },
+  {
+   "product_key": "8590000000125",
+   "use_cases": [{"text": "celodenní a vícedenní treky", "evidence": ["eshop:R-17", "eshop:R-23"]}],
+   "strengths": [
+    {"text": "nekouše ani při celodenním nošení", "evidence": ["eshop:R-17"]},
+    {"text": "nezapáchá ani po několika dnech nošení", "evidence": ["eshop:R-17", "eshop:R-23"]}
+   ],
+   "weaknesses": [],
+   "audience": [],
+   "caveats": [{"text": "při praní na vysokou teplotu se srazí", "evidence": ["eshop:R-23"]}]
+  },
+  {
+   "product_key": "8590000001184",
+   "use_cases": [{"text": "chůze v kamenitém terénu", "evidence": ["heureka.cz:1005"]}],
+   "strengths": [
+    {"text": "pevná opora kotníku", "evidence": ["heureka.cz:1004", "heureka.cz:1005"]},
+    {"text": "nohy zůstanou suché i při přechodu potoka", "evidence": ["heureka.cz:1004"]}
+   ],
+   "weaknesses": [{"text": "v létě se v nich noha potí", "evidence": ["heureka.cz:1005"]}],
+   "audience": [],
+   "caveats": []
+  },
+  {
+   "product_key": "8590000002303",
+   "use_cases": [],
+   "strengths": [{"text": "nemusí se rozchodit", "evidence": ["heureka.cz:1003"]}],
+   "weaknesses": [],
+   "audience": [],
+   "caveats": []
+  },
+  {
+   "product_key": "8590000000316",
+   "use_cases": [],
+   "strengths": [{"text": "sbalí se do vlastní kapsy", "evidence": ["heureka.cz:1006"]}],
+   "weaknesses": [],
+   "audience": [],
+   "caveats": []
+  }
+ ]
+}
