@@ -146,6 +146,25 @@ def confidence(evidence: list[str]) -> str:
     return "low"
 
 
+def collect_entries(target: Path, paths: list[str]) -> tuple[dict[str, dict], int]:
+    """Odpovedi k jednotlivym produktum, doplnene o to, co uz je ulozene.
+
+    Davky se tak daji nacitat postupne: produkt z nove odpovedi nahradi svuj
+    starsi zaznam, ostatni produkty zustanou. Ulozene zaznamy projdou stejnou
+    kontrolou jako nove, takze ztrati doklady, ktere uz v datech nejsou.
+    Pro cisty start staci ulozeny soubor smazat."""
+    entries: dict[str, dict] = {}
+    if target.exists():
+        entries = {r["product_key"]: r for r in json.loads(target.read_text(encoding="utf-8"))}
+    saved = set(entries)
+    for raw_path in paths:
+        payload = json.loads(Path(raw_path).read_text(encoding="utf-8"))
+        for entry in payload.get("products", []):
+            entries[entry.get("product_key")] = entry
+            saved.discard(entry.get("product_key"))
+    return entries, len(saved)
+
+
 def cmd_ingest(paths: list[str]) -> int:
     global SHARED_IDS
     profiles = {p["product_key"]: p for p in load_profiles()}
@@ -157,47 +176,46 @@ def cmd_ingest(paths: list[str]) -> int:
     SHARED_IDS = {rid for rid, c in seen.items() if c > 1}
 
     facts, dropped = [], []
-    for raw_path in paths:
-        payload = json.loads(Path(raw_path).read_text(encoding="utf-8"))
-        for entry in payload.get("products", []):
-            key = entry.get("product_key")
-            profile = profiles.get(key)
-            if not profile:
-                dropped.append((key, "neznamy product_key"))
-                continue
-            valid_ids = set(profile["evidence"])
+    entries, kept_before = collect_entries(FACTS, paths)
+    for entry in entries.values():
+        key = entry.get("product_key")
+        profile = profiles.get(key)
+        if not profile:
+            dropped.append((key, "neznamy product_key"))
+            continue
+        valid_ids = set(profile["evidence"])
 
-            record = {
-                "schema_version": SCHEMA_VERSION,
-                "product_key": key,
-                "product_key_type": profile["product_key_type"],
-                "product_name": (profile["product_names"] or [None])[0],
-                # cisla se berou z profilu, model je nedodava
-                "review_count": profile["review_count"],
-                "rating_avg": profile["rating_avg"],
-                "rating_distribution": profile["rating_distribution"],
-                "shared_review_count": profile["shared_review_count"],
-                "extracted_at": datetime.now(timezone.utc).isoformat(),
-            }
-            total = 0
-            for kind in FACT_KINDS:
-                kept = []
-                for fact in entry.get(kind) or []:
-                    text = " ".join((fact.get("text") or "").split())
-                    evidence = [e for e in (fact.get("evidence") or []) if e in valid_ids]
-                    if not text:
-                        continue
-                    if not evidence:
-                        dropped.append((key, f"{kind}: '{text[:40]}' bez platneho dokladu"))
-                        continue
-                    kept.append(
-                        {"text": text, "evidence": evidence,
-                         "confidence": confidence(evidence)}
-                    )
-                record[kind] = kept
-                total += len(kept)
-            record["fact_count"] = total
-            facts.append(record)
+        record = {
+            "schema_version": SCHEMA_VERSION,
+            "product_key": key,
+            "product_key_type": profile["product_key_type"],
+            "product_name": (profile["product_names"] or [None])[0],
+            # cisla se berou z profilu, model je nedodava
+            "review_count": profile["review_count"],
+            "rating_avg": profile["rating_avg"],
+            "rating_distribution": profile["rating_distribution"],
+            "shared_review_count": profile["shared_review_count"],
+            "extracted_at": entry.get("extracted_at") or datetime.now(timezone.utc).isoformat(),
+        }
+        total = 0
+        for kind in FACT_KINDS:
+            kept = []
+            for fact in entry.get(kind) or []:
+                text = " ".join((fact.get("text") or "").split())
+                evidence = [e for e in (fact.get("evidence") or []) if e in valid_ids]
+                if not text:
+                    continue
+                if not evidence:
+                    dropped.append((key, f"{kind}: '{text[:40]}' bez platneho dokladu"))
+                    continue
+                kept.append(
+                    {"text": text, "evidence": evidence,
+                     "confidence": confidence(evidence)}
+                )
+            record[kind] = kept
+            total += len(kept)
+        record["fact_count"] = total
+        facts.append(record)
 
     facts.sort(key=lambda f: (-f["fact_count"], f["product_key"]))
     FACTS.write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -210,6 +228,7 @@ def cmd_ingest(paths: list[str]) -> int:
                 conf[item["confidence"]] += 1
 
     print(f"Produktu s fakty:   {sum(1 for f in facts if f['fact_count'])} / {len(facts)}")
+    print(f"  z drivejska:      {kept_before}")
     print(f"Faktu celkem:       {sum(by_kind.values())}")
     for k in FACT_KINDS:
         print(f"  {k:<12}      {by_kind[k]}")

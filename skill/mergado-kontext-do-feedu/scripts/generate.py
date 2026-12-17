@@ -187,89 +187,108 @@ def check_text(text: str, limit: int, label: str) -> str | None:
     return None
 
 
+def collect_entries(target: Path, paths: list[str]) -> tuple[dict[str, dict], int]:
+    """Odpovedi k jednotlivym produktum, doplnene o to, co uz je ulozene.
+
+    Davky se tak daji nacitat postupne: produkt z nove odpovedi nahradi svuj
+    starsi zaznam, ostatni produkty zustanou. Ulozene zaznamy projdou stejnou
+    kontrolou jako nove, takze ztrati doklady, ktere uz v datech nejsou.
+    Pro cisty start staci ulozeny soubor smazat."""
+    entries: dict[str, dict] = {}
+    if target.exists():
+        entries = {r["product_key"]: r for r in json.loads(target.read_text(encoding="utf-8"))}
+    saved = set(entries)
+    for raw_path in paths:
+        payload = json.loads(Path(raw_path).read_text(encoding="utf-8"))
+        for entry in payload.get("products", []):
+            entries[entry.get("product_key")] = entry
+            saved.discard(entry.get("product_key"))
+    return entries, len(saved)
+
+
 def cmd_ingest(paths: list[str]) -> int:
     facts = {r["product_key"]: r for r in load_facts()}
     out, dropped = [], []
 
-    for raw in paths:
-        payload = json.loads(Path(raw).read_text(encoding="utf-8"))
-        for entry in payload.get("products", []):
-            key = entry.get("product_key")
-            record = facts.get(key)
-            if not record:
-                dropped.append((key, "neznamy product_key"))
+    entries, kept_before = collect_entries(ATTRIBUTES, paths)
+    for entry in entries.values():
+        key = entry.get("product_key")
+        record = facts.get(key)
+        if not record:
+            dropped.append((key, "neznamy product_key"))
+            continue
+
+        valid_ids = {
+            rid
+            for kind in ["use_cases", "strengths", "weaknesses", "audience", "caveats"]
+            for item in record.get(kind) or []
+            for rid in item["evidence"]
+        }
+
+        def take_evidence(item):
+            return [e for e in (item.get("evidence") or []) if e in valid_ids]
+
+        # nejdriv se validuje a teprve pak orezava na maximum, jinak by
+        # vadne polozky vytlacily platne, ktere prisly za nimi
+        qa = []
+        for item in entry.get("qa") or []:
+            q = " ".join((item.get("question") or "").split())
+            a = " ".join((item.get("answer") or "").split())
+            ev = take_evidence(item)
+            problem = check_question(q) or check_text(a, MAX_ANSWER, "odpoved")
+            if not ev:
+                problem = problem or "bez platneho dokladu"
+            if problem:
+                dropped.append((key, f"qa: '{q[:45]}' - {problem}"))
                 continue
+            qa.append({"question": q, "answer": a, "evidence": ev})
 
-            valid_ids = {
-                rid
-                for kind in ["use_cases", "strengths", "weaknesses", "audience", "caveats"]
-                for item in record.get(kind) or []
-                for rid in item["evidence"]
-            }
-
-            def take_evidence(item):
-                return [e for e in (item.get("evidence") or []) if e in valid_ids]
-
-            # nejdriv se validuje a teprve pak orezava na maximum, jinak by
-            # vadne polozky vytlacily platne, ktere prisly za nimi
-            qa = []
-            for item in entry.get("qa") or []:
-                q = " ".join((item.get("question") or "").split())
-                a = " ".join((item.get("answer") or "").split())
-                ev = take_evidence(item)
-                problem = check_question(q) or check_text(a, MAX_ANSWER, "odpoved")
-                if not ev:
-                    problem = problem or "bez platneho dokladu"
-                if problem:
-                    dropped.append((key, f"qa: '{q[:45]}' - {problem}"))
-                    continue
-                qa.append({"question": q, "answer": a, "evidence": ev})
-
-            highlights = []
-            for item in entry.get("highlights") or []:
-                t = " ".join((item.get("text") or "").split())
-                ev = take_evidence(item)
-                problem = check_text(t, MAX_HIGHLIGHT, "highlight") or (
-                    None if ev else "bez platneho dokladu"
-                )
-                if problem:
-                    dropped.append((key, f"highlight: '{t[:45]}' - {problem}"))
-                    continue
-                highlights.append({"text": t, "evidence": ev})
-
-            supplement = None
-            raw_sup = entry.get("description_supplement") or {}
-            if raw_sup.get("text"):
-                t = " ".join(raw_sup["text"].split())
-                ev = take_evidence(raw_sup)
-                problem = check_text(t, MAX_SUPPLEMENT, "doplnek popisku") or (
-                    None if ev else "bez platneho dokladu"
-                )
-                if problem:
-                    dropped.append((key, f"supplement: '{t[:45]}' - {problem}"))
-                else:
-                    supplement = {"text": t, "evidence": ev}
-
-            out.append(
-                {
-                    "schema_version": SCHEMA_VERSION,
-                    "product_key": key,
-                    "product_key_type": record.get("product_key_type"),
-                    "product_name": record["product_name"],
-                    "qa": qa[:MAX_QA_PER_PRODUCT],
-                    "highlights": highlights[:MAX_HIGHLIGHTS_PER_PRODUCT],
-                    "description_supplement": supplement,
-                    # ciselna pole se nikdy negeneruji, jdou z profilu
-                    "rating_value": record["rating_avg"],
-                    "rating_count": record["review_count"],
-                    "generated_at": datetime.now(timezone.utc).isoformat(),
-                }
+        highlights = []
+        for item in entry.get("highlights") or []:
+            t = " ".join((item.get("text") or "").split())
+            ev = take_evidence(item)
+            problem = check_text(t, MAX_HIGHLIGHT, "highlight") or (
+                None if ev else "bez platneho dokladu"
             )
+            if problem:
+                dropped.append((key, f"highlight: '{t[:45]}' - {problem}"))
+                continue
+            highlights.append({"text": t, "evidence": ev})
+
+        supplement = None
+        raw_sup = entry.get("description_supplement") or {}
+        if raw_sup.get("text"):
+            t = " ".join(raw_sup["text"].split())
+            ev = take_evidence(raw_sup)
+            problem = check_text(t, MAX_SUPPLEMENT, "doplnek popisku") or (
+                None if ev else "bez platneho dokladu"
+            )
+            if problem:
+                dropped.append((key, f"supplement: '{t[:45]}' - {problem}"))
+            else:
+                supplement = {"text": t, "evidence": ev}
+
+        out.append(
+            {
+                "schema_version": SCHEMA_VERSION,
+                "product_key": key,
+                "product_key_type": record.get("product_key_type"),
+                "product_name": record["product_name"],
+                "qa": qa[:MAX_QA_PER_PRODUCT],
+                "highlights": highlights[:MAX_HIGHLIGHTS_PER_PRODUCT],
+                "description_supplement": supplement,
+                # ciselna pole se nikdy negeneruji, jdou z profilu
+                "rating_value": record["rating_avg"],
+                "rating_count": record["review_count"],
+                "generated_at": entry.get("generated_at") or datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
     out.sort(key=lambda r: (-len(r["qa"]), -len(r["highlights"]), r["product_key"]))
     ATTRIBUTES.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"Produktu s atributy:  {sum(1 for r in out if r['qa'] or r['highlights'])} / {len(out)}")
+    print(f"  z drivejska:        {kept_before}")
     print(f"  qa:                 {sum(len(r['qa']) for r in out)}")
     print(f"  highlights:         {sum(len(r['highlights']) for r in out)}")
     print(f"  doplnku popisku:    {sum(1 for r in out if r['description_supplement'])}")

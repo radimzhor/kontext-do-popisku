@@ -48,4 +48,4 @@ Když chce uživatel kontext i v popisku (např. pro OpenAI Ads, kde je popis je
 
 ## Opakování
 
-Recenze a články přibývají. Při dalším běhu se `collect/` doplní a `data/` postaví znovu. Odpovědi modelu z minula zůstávají v `responses/`, nové nebo změněné produkty potřebují novou dávku a novou kontrolu člověkem. Importní pravidlo zůstává, mění se jen tabulka.
+Recenze a články přibývají. Při dalším běhu se `collect/` doplní a skripty se pustí znovu. Složku `data/publish/` přitom nemaž, je v ní pracovní tabulka se schválením. Odpovědi modelu z minula zůstávají v `responses/`, nové nebo změněné produkty potřebují novou dávku a novou kontrolu člověkem. Importní pravidlo zůstává, mění se jen tabulka.

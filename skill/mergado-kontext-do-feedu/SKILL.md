@@ -65,6 +65,8 @@ Vzniknou dávky `data/extract/request-NNN.json` s instrukcemi a výroky zákazn�
 python3 <skill>/scripts/extract.py ingest responses/extract-*.json
 ```
 
+Dávky jde načítat i postupně: produkt z nové odpovědi nahradí svůj starší záznam, ostatní produkty zůstanou. Totéž platí pro `generate.py ingest`. Pro čistý start smaž `data/facts.json` a `data/attributes.json`.
+
 Skript zahodí fakta bez platného dokladu a dopočítá sílu dokladu (`high` od dvou nezávislých recenzí, `medium` jedna, `low` jen recenze sdílená s jinou variantou).
 
 ### 4. Tvrzení z článků (segmenty)
@@ -99,6 +101,8 @@ python3 <skill>/scripts/approve.py --channel google
 ```
 
 Výsledek je `data/publish/google-import-schvaleno.csv`. Pozice se složí znovu a znovu se ohlídá minimum dvou highlightů.
+
+Když `merge.py` pustíš znovu, schválení, opravy textu i smazané buňky zůstanou u produktů, kterým se vygenerovaný text nezměnil (pozná to podle sloupce `otisk`, ten neměň). Změněné produkty čekají na novou kontrolu a původní tabulka se uloží jako `google-pracovni-zaloha-<datum>.csv`. Vypiš uživateli, kterých produktů se to týká.
 
 ### 7. Zápis do Mergada
 

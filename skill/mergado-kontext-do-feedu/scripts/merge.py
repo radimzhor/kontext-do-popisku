@@ -55,8 +55,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
+import shutil
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -314,7 +316,43 @@ def write_import_csv(path: Path, acc: dict, channel: dict, key_element: str) -> 
     return len(columns), written
 
 
-def write_working_csv(path: Path, acc: dict, by_id: dict) -> tuple[int, int]:
+GENERATED_COLUMN = re.compile(r"^(qa\d+_(otazka|odpoved|zdroj|doklad)|highlight\d+(_zdroj)?)$")
+HUMAN_COLUMN = re.compile(r"^(qa\d+_(otazka|odpoved)|highlight\d+|doplnek_popisu)$")
+
+
+def fingerprint(slot: dict) -> str:
+    """Otisk textu, ktere clovek schvaluje. Doklady a hodnoceni v nem nejsou,
+    ty se mohou zmenit, aniz by se zmenilo, co pujde do feedu."""
+    supplement = slot["description_supplement"]
+    texts = [
+        [[p["question"], p["answer"]] for p in slot["qa"]],
+        [h["text"] for h in slot["highlights"]],
+        supplement["text"] if supplement else None,
+    ]
+    return hashlib.sha256(json.dumps(texts, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def load_previous(path: Path, channel_name: str) -> tuple[list[str], dict[str, dict]]:
+    """Pracovni tabulka z minula i s tim, co do ni dopsal clovek. Tabulky ze
+    starsi verze nemaji sloupec otisk, dopocita se z merged.json."""
+    if not path.exists():
+        return [], {}
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        reader = csv.DictReader(fh)
+        rows = {r["item_id"]: r for r in reader if r.get("item_id")}
+        fields = list(reader.fieldnames or [])
+    merged_path = DATA_DIR / "merged.json"
+    if "otisk" not in fields and merged_path.exists():
+        merged = json.loads(merged_path.read_text(encoding="utf-8"))
+        if merged.get("channel") == channel_name:
+            for item_id, slot in merged["products"].items():
+                if item_id in rows:
+                    rows[item_id]["otisk"] = fingerprint(slot)
+    return fields, rows
+
+
+def write_working_csv(path: Path, acc: dict, by_id: dict, channel_name: str) -> tuple[int, int]:
+    old_fields, old_rows = load_previous(path, channel_name)
     qa_max = max((len(s["qa"]) for s in acc.values()), default=0)
     hl_max = max((len(s["highlights"]) for s in acc.values()), default=0)
 
@@ -323,7 +361,22 @@ def write_working_csv(path: Path, acc: dict, by_id: dict) -> tuple[int, int]:
         columns += [f"qa{i}_otazka", f"qa{i}_odpoved", f"qa{i}_zdroj", f"qa{i}_doklad"]
     for i in range(1, hl_max + 1):
         columns += [f"highlight{i}", f"highlight{i}_zdroj"]
-    columns += ["doplnek_popisu", "doplnek_popisu_zdroj", "rating_value", "rating_count", "validace"]
+    columns += ["doplnek_popisu", "doplnek_popisu_zdroj", "rating_value", "rating_count", "validace", "otisk"]
+    # sloupce, ktere pridal clovek nebo approve.py (schvaleno, komentar...)
+    extra = [f for f in old_fields if f and f not in columns and not GENERATED_COLUMN.match(f)]
+    columns += extra
+
+    changed = [i for i in old_rows if i in acc and old_rows[i].get("otisk") != fingerprint(acc[i])]
+    gone = [i for i in old_rows if i not in acc]
+    if changed or gone:
+        stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+        backup = path.with_name(f"{path.stem}-zaloha-{stamp}.csv")
+        shutil.copy2(path, backup)
+        print(f"\nzmenene produkty, schvaleni je potreba zopakovat: {len(changed)}")
+        for item_id in changed[:10]:
+            print(f"  {item_id}")
+        print(f"produkty, ktere z tabulky vypadly: {len(gone)}")
+        print(f"puvodni tabulka vcetne schvaleni: {backup.relative_to(ROOT)}")
 
     with path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=columns)
@@ -333,7 +386,7 @@ def write_working_csv(path: Path, acc: dict, by_id: dict) -> tuple[int, int]:
             row = {
                 "item_id": item_id, "gtin": product["gtin"], "url": product["url"],
                 "title": product["title"], "zdroje": "+".join(sorted(slot["sources"])),
-                "validace": slot["validace"],
+                "validace": slot["validace"], "otisk": fingerprint(slot),
             }
             for i, pair in enumerate(slot["qa"], 1):
                 row[f"qa{i}_otazka"] = pair["question"]
@@ -348,6 +401,13 @@ def write_working_csv(path: Path, acc: dict, by_id: dict) -> tuple[int, int]:
                 row["doplnek_popisu_zdroj"] = slot["description_supplement"]["source"]
             if slot["rating"]:
                 row["rating_value"], row["rating_count"] = slot["rating"]
+            old = old_rows.get(item_id)
+            if old and old.get("otisk") == row["otisk"]:
+                # text je stejny jako pri kontrole: plati rozhodnuti cloveka,
+                # tedy schvaleni, opravy textu i smazane bunky
+                for col in columns:
+                    if col in old and (col in extra or HUMAN_COLUMN.match(col)):
+                        row[col] = old[col]
             writer.writerow(row)
     return len(columns), len(acc)
 
@@ -409,7 +469,7 @@ def main() -> None:
     import_path = PUBLISH_DIR / f"{args.channel}-import.csv"
     working_path = PUBLISH_DIR / f"{args.channel}-pracovni.csv"
     cols_i, rows_i = write_import_csv(import_path, acc, channel, key_element)
-    cols_w, rows_w = write_working_csv(working_path, acc, by_id)
+    cols_w, rows_w = write_working_csv(working_path, acc, by_id, args.channel)
 
     merged_path = DATA_DIR / "merged.json"
     merged_path.write_text(json.dumps({
